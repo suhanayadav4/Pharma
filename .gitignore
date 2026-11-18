@@ -1,0 +1,74 @@
+# ==========================================
+# PharmaGuard 360 - Root .gitignore
+# ==========================================
+
+# Compiled Class files
+*.class
+*.war
+*.ear
+
+# Maven build directories
+target/
+**/target/
+.m2/
+**/.m2/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Node / React Frontend
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+build/
+**/build/
+.pnpm-debug.log*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDE & Editor files
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+*.sublime-project
+*.sublime-workspace
+.project
+.classpath
+.settings/
+bin/
+
+# Environment files & Secrets (CRITICAL: Never commit credentials)
+.env
+.env.*
+!.env.example
+application-secrets.yml
+application-secrets.properties
+*.pem
+*.key
+*.p12
+
+# Database / Storage Local Files
+*.db
+*.mv.db
+*.trace.db
+/uploads/
+/documents/storage/
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Log files
+logs/
+*.log
