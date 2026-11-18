@@ -1,6 +1,6 @@
 # PharmaGuard 360 — REST API Specification & Developer Guide
 
-> **Base URL:** `http://localhost:8080/api/v1`  
+> **Base URL:** `http://localhost:8081/api/v1`  
 > **API Version:** 1.0.0  
 > **Default Encoding:** UTF-8  
 > **Content-Type:** `application/json`  
@@ -140,7 +140,7 @@ Returns operational telemetry including JVM memory stats, active Spring profiles
 
 PharmaGuard 360 includes interactive Swagger documentation powered by SpringDoc OpenAPI 3.
 
-* **Swagger UI Web Sandbox:** [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
-* **OpenAPI 3 Raw JSON Spec:** [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs)
+* **Swagger UI Web Sandbox:** [http://localhost:8081/swagger-ui.html](http://localhost:8081/swagger-ui.html)
+* **OpenAPI 3 Raw JSON Spec:** [http://localhost:8081/v3/api-docs](http://localhost:8081/v3/api-docs)
 
 You can test endpoints, inspect schemas, and verify response formats directly from your browser.

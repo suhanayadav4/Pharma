@@ -107,7 +107,7 @@ java -jar target/pharmaguard-backend-1.0.0.jar --spring.profiles.active=dev
 
 ### Interactive API Documentation (Swagger)
 Once started, visit:
-- **Swagger UI:** [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html)
-- **OpenAPI JSON:** [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs)
-- **Health Check:** [http://localhost:8080/api/v1/health](http://localhost:8080/api/v1/health)
-- **System Status:** [http://localhost:8080/api/v1/system/status](http://localhost:8080/api/v1/system/status)
+- **Swagger UI:** [http://localhost:8081/swagger-ui.html](http://localhost:8081/swagger-ui.html)
+- **OpenAPI JSON:** [http://localhost:8081/v3/api-docs](http://localhost:8081/v3/api-docs)
+- **Health Check:** [http://localhost:8081/api/v1/health](http://localhost:8081/api/v1/health)
+- **System Status:** [http://localhost:8081/api/v1/system/status](http://localhost:8081/api/v1/system/status)

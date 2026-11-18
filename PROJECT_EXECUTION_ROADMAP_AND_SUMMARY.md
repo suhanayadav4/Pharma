@@ -273,11 +273,11 @@ mvn spring-boot:run -Dspring-boot.run.profiles=dev
 
 #### Accessing Interactive Swagger Documentation
 Open your browser and navigate to:
-- **Swagger UI:** `http://localhost:8080/swagger-ui.html`
-- **OpenAPI Schema:** `http://localhost:8080/v3/api-docs`
-- **Health Endpoint:** `http://localhost:8080/api/v1/health`
-- **System Status:** `http://localhost:8080/api/v1/system/status`
-- **H2 Web Console:** `http://localhost:8080/h2-console` (JDBC URL: `jdbc:h2:mem:pharmaguard_dev`)
+- **Swagger UI:** `http://localhost:8081/swagger-ui.html`
+- **OpenAPI Schema:** `http://localhost:8081/v3/api-docs`
+- **Health Endpoint:** `http://localhost:8081/api/v1/health`
+- **System Status:** `http://localhost:8081/api/v1/system/status`
+- **H2 Web Console:** `http://localhost:8081/h2-console` (JDBC URL: `jdbc:h2:mem:pharmaguard_dev`)
 
 ---
 
