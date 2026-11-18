@@ -131,9 +131,13 @@ PharmaGuard/
 │
 ├── documentation/                             # Architecture and project artifacts
 │   ├── api/
+│   │   └── API_OVERVIEW.md                    # REST API specification, envelopes & status matrix
 │   ├── database/
+│   │   └── SCHEMA_OVERVIEW.md                 # Data dictionary, Flyway migrations & entity blueprint
 │   ├── diagrams/
+│   │   └── ARCHITECTURE_DIAGRAMS.md           # Mermaid system, recall, sales & transfer diagrams
 │   └── requirements/
+│       └── SRS_PharmaGuard360.md              # IEEE 830 Software Requirements Specification
 │
 ├── frontend/                                  # React.js application workspace
 │
