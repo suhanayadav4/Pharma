@@ -1,0 +1,88 @@
+{
+  "info": {
+    "name": "PharmaGuard 360 - Part 1 Core APIs",
+    "description": "Baseline health, telemetry, actuator, and system endpoints for PharmaGuard 360.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Liveness Probe (Health Check)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "health"]
+        },
+        "description": "Returns basic service health status and environment identifier."
+      }
+    },
+    {
+      "name": "2. System Diagnostics & Telemetry",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/system/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "system", "status"]
+        },
+        "description": "Returns runtime telemetry including memory stats, uptime, and database connectivity."
+      }
+    },
+    {
+      "name": "3. OpenAPI 3 Specification JSON",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v3/api-docs",
+          "host": ["{{baseUrl}}"],
+          "path": ["v3", "api-docs"]
+        },
+        "description": "Exports raw OpenAPI specification."
+      }
+    },
+    {
+      "name": "4. Spring Boot Actuator Health",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/actuator/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["actuator", "health"]
+        },
+        "description": "Spring Boot production-ready health indicator."
+      }
+    }
+  ]
+}
