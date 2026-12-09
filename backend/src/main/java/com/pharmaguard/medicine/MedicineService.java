@@ -7,6 +7,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -52,35 +55,44 @@ public class MedicineService {
 
     @Transactional(readOnly = true)
     public List<MedicineResponse> getAllMedicines() {
-        return medicineRepository.findAll().stream()
-                .map(this::mapToResponse)
-                .collect(Collectors.toList());
+        return mapToResponseList(medicineRepository.findAll());
     }
 
     @Transactional(readOnly = true)
     public List<MedicineResponse> searchMedicines(String query) {
-        return medicineRepository.findByBrandNameContainingIgnoreCaseOrGenericNameContainingIgnoreCase(query, query)
-                .stream()
-                .map(this::mapToResponse)
-                .collect(Collectors.toList());
+        return mapToResponseList(
+                medicineRepository.findByBrandNameContainingIgnoreCaseOrGenericNameContainingIgnoreCase(query, query)
+        );
     }
 
     @Transactional(readOnly = true)
     public List<MedicineResponse> getMedicinesBySchedule(RegulatorySchedule schedule) {
-        return medicineRepository.findByRegulatorySchedule(schedule)
-                .stream()
-                .map(this::mapToResponse)
+        return mapToResponseList(medicineRepository.findByRegulatorySchedule(schedule));
+    }
+
+    private List<MedicineResponse> mapToResponseList(List<Medicine> medicines) {
+        Set<UUID> mfgIds = medicines.stream()
+                .map(Medicine::getManufacturerId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        Map<UUID, String> mfgNames = mfgIds.isEmpty()
+                ? Map.of()
+                : manufacturerRepository.findAllById(mfgIds).stream()
+                        .collect(Collectors.toMap(Manufacturer::getId, Manufacturer::getName));
+
+        return medicines.stream()
+                .map(m -> buildResponse(m, m.getManufacturerId() != null ? mfgNames.get(m.getManufacturerId()) : null))
                 .collect(Collectors.toList());
     }
 
     private MedicineResponse mapToResponse(Medicine m) {
-        String mfgName = null;
-        if (m.getManufacturerId() != null) {
-            mfgName = manufacturerRepository.findById(m.getManufacturerId())
-                    .map(Manufacturer::getName)
-                    .orElse(null);
-        }
+        String mfgName = m.getManufacturerId() != null
+                ? manufacturerRepository.findById(m.getManufacturerId()).map(Manufacturer::getName).orElse(null)
+                : null;
+        return buildResponse(m, mfgName);
+    }
 
+    private MedicineResponse buildResponse(Medicine m, String mfgName) {
         return new MedicineResponse(
                 m.getId(),
                 m.getBrandName(),
