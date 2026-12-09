@@ -23,13 +23,16 @@ public class RxCheckService {
     private final PrescriptionRepository prescriptionRepository;
     private final MedicineRepository medicineRepository;
     private final H1RegisterRepository h1RegisterRepository;
+    private final PrescriptionVerificationRepository verificationRepository;
 
     public RxCheckService(PrescriptionRepository prescriptionRepository,
                           MedicineRepository medicineRepository,
-                          H1RegisterRepository h1RegisterRepository) {
+                          H1RegisterRepository h1RegisterRepository,
+                          PrescriptionVerificationRepository verificationRepository) {
         this.prescriptionRepository = prescriptionRepository;
         this.medicineRepository = medicineRepository;
         this.h1RegisterRepository = h1RegisterRepository;
+        this.verificationRepository = verificationRepository;
     }
 
     @Transactional
@@ -80,6 +83,7 @@ public class RxCheckService {
                 verification.getStatus().toUpperCase(),
                 verification.getNotes()
         );
+        verificationRepository.save(pVerification);
 
         return mapToResponse(prescription);
     }

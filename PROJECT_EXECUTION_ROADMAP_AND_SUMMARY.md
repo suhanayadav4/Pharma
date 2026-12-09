@@ -10,7 +10,7 @@
 
 ## 1. Executive Summary & Vision
 
-**PharmaGuard 360** is an enterprise-grade pharmacy risk management and regulatory compliance platform engineered on a **Modular Monolithic Architecture** using **Java 17**, **Spring Boot 3.3.x**, **PostgreSQL**, and **React.js**.
+**PharmaGuard 360** is an enterprise-grade pharmacy risk management and regulatory compliance platform engineered on a **Modular Monolithic Architecture** using **Java 25 LTS**, **Spring Boot 3.5.16**, **PostgreSQL**, and **React.js**.
 
 Traditional pharmacy management tools operate reactively as basic billing and inventory counters. In contrast, **PharmaGuard 360** acts as a proactive risk mitigation system that identifies and halts compliance risks before they cause patient harm or regulatory penalties.
 

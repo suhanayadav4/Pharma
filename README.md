@@ -23,12 +23,12 @@ Unlike traditional pharmacy billing or POS software, PharmaGuard 360 focuses on:
 ## 2. Technology Stack
 
 ### Backend
-- **Language:** Java 17 LTS
-- **Framework:** Spring Boot 3.4.x (Spring Web, Spring Data JPA, Spring Security 6)
+- **Language:** Java 25 LTS
+- **Framework:** Spring Boot 3.5.16 (Spring Web, Spring Data JPA, Spring Security 6)
 - **Database:** PostgreSQL (with dual-profile support for in-memory H2 development/testing)
 - **Database Migrations:** Flyway
 - **API Documentation:** OpenAPI 3 / Swagger UI (`springdoc-openapi`)
-- **Build System:** Maven 3.9+ / Maven Wrapper
+- **Build System:** Maven 3.9+
 
 ### Frontend (Planned)
 - **Framework:** React.js + Vite
@@ -88,8 +88,8 @@ For complete execution records, architectural decisions, and testing guides, see
 ## 5. Quick Start (Backend)
 
 ### Prerequisites
-- **Java 17 JDK** (`java -version`)
-- **Maven 3.9+** or use the included Maven wrapper (`./mvnw`)
+- **Java 25 JDK** (`java -version`)
+- **Maven 3.9+**
 
 ### Running the Application
 
@@ -105,9 +105,33 @@ mvn clean package
 java -jar target/pharmaguard-backend-1.0.0.jar --spring.profiles.active=dev
 ```
 
+The administrator workspace is available to provisioned system-administrator accounts after email-and-password sign-in.
+
+### Open the administrator page
+
+1. Start the backend with the development profile:
+   ```powershell
+   cd backend
+   $env:ADMIN_BOOTSTRAP_EMAIL="admin@example.com"
+   $env:ADMIN_BOOTSTRAP_PASSWORD="The-existing-account-password"
+   mvn spring-boot:run -Dspring-boot.run.profiles=dev
+   ```
+2. In a second terminal, start the frontend:
+   ```powershell
+   cd frontend
+   npm run dev
+   ```
+3. Open `http://localhost:3000/admin` and sign in with the system-administrator email and password.
+
+The regular application remains available at `http://localhost:3000`.
+
+The bootstrap variables promote an existing customer account to system administrator and should be removed after the account is created. They are not demo credentials and must not be committed or exposed in the frontend.
+
+For a development prototype with no system administrator yet, first register the customer account you want to use. Then, for one backend startup, set `ADMIN_BOOTSTRAP_EMAIL` and `ADMIN_BOOTSTRAP_PASSWORD` to that account's email and current password. In the `dev` profile, the backend verifies the password and promotes that customer only if no system administrator already exists. Remove both bootstrap variables after it succeeds. Neither bootstrap value belongs in frontend code or source control. Uploaded pharmacist/manufacturer licence documents are kept outside the public web root under `backend/private/license-documents` by default; set `LICENSE_DOCUMENTS_PATH` to change the storage location.
+
 ### Interactive API Documentation (Swagger)
 Once started, visit:
-- **Swagger UI:** [http://localhost:8081/swagger-ui.html](http://localhost:8081/swagger-ui.html)
-- **OpenAPI JSON:** [http://localhost:8081/v3/api-docs](http://localhost:8081/v3/api-docs)
-- **Health Check:** [http://localhost:8081/api/v1/health](http://localhost:8081/api/v1/health)
-- **System Status:** [http://localhost:8081/api/v1/system/status](http://localhost:8081/api/v1/system/status)
+- **Swagger UI:** [http://localhost:8082/swagger-ui.html](http://localhost:8082/swagger-ui.html)
+- **OpenAPI JSON:** [http://localhost:8082/v3/api-docs](http://localhost:8082/v3/api-docs)
+- **Health Check:** [http://localhost:8082/api/v1/health](http://localhost:8082/api/v1/health)
+- **System Status:** [http://localhost:8082/api/v1/system/status](http://localhost:8082/api/v1/system/status)

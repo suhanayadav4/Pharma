@@ -7,6 +7,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -122,6 +125,42 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(ApiResponse.error(ex.getMessage(), HttpStatus.BAD_REQUEST.value(), apiError));
+    }
+
+    /**
+     * Handles Spring Security authentication exceptions (401).
+     */
+    @ExceptionHandler({BadCredentialsException.class, UsernameNotFoundException.class})
+    public ResponseEntity<ApiResponse<ApiError>> handleAuthenticationFailure(
+            RuntimeException ex, HttpServletRequest request) {
+
+        ApiError apiError = new ApiError(
+                "INVALID_CREDENTIALS",
+                "Email or password is incorrect",
+                request.getRequestURI()
+        );
+
+        log.warn("Authentication failed on path {}", request.getRequestURI());
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(ApiResponse.error("Unauthorized", HttpStatus.UNAUTHORIZED.value(), apiError));
+    }
+
+    /**
+     * Handles method-level role checks (403).
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiResponse<ApiError>> handleAccessDenied(
+            AccessDeniedException ex, HttpServletRequest request) {
+        ApiError apiError = new ApiError(
+                "ACCESS_DENIED",
+                "You are not authorized to perform this action",
+                request.getRequestURI()
+        );
+        log.warn("Access denied on path {}", request.getRequestURI());
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(ApiResponse.error("Forbidden", HttpStatus.FORBIDDEN.value(), apiError));
     }
 
     /**

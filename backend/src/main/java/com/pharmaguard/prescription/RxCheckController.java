@@ -44,7 +44,7 @@ public class RxCheckController {
     }
 
     @PostMapping("/prescriptions/{id}/verify")
-    @PreAuthorize("hasRole('ROLE_PHARMACIST')")
+    @PreAuthorize("hasAuthority('ROLE_PHARMACIST')")
     @Operation(summary = "Verify prescription (Pharmacist Approval)", description = "Licensed pharmacist reviews and approves/rejects prescription for scheduled dispensing")
     public ResponseEntity<ApiResponse<PrescriptionResponse>> verifyPrescription(
             @PathVariable UUID id,

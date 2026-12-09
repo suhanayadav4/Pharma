@@ -18,4 +18,8 @@ public interface InventoryBatchRepository extends JpaRepository<InventoryBatch, 
     List<InventoryBatch> findByPharmacyIdAndExpiryDateBetween(UUID pharmacyId, LocalDate start, LocalDate end);
     List<InventoryBatch> findByPharmacyIdAndExpiryDateBefore(UUID pharmacyId, LocalDate date);
     List<InventoryBatch> findByBatchNumber(String batchNumber); // Used across pharmacies by DrugTrace recall scanner
+    List<InventoryBatch> findByMedicineIdInAndStatusIgnoreCaseAndExpiryDateAfterAndQuantityAvailableGreaterThan(
+            List<UUID> medicineIds, String status, LocalDate expiryDate, int quantityAvailable);
+    List<InventoryBatch> findByMedicineIdIn(List<UUID> medicineIds);
+    long countByStatusIgnoreCase(String status);
 }

@@ -37,6 +37,19 @@ public class CustomUserDetailsService implements UserDetailsService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
 
+        if (user.getGlobalRole() != null && !user.getGlobalRole().isBlank()) {
+            return new UserPrincipal(
+                    user.getId(),
+                    user.getEmail(),
+                    user.getPasswordHash(),
+                    user.getFullName(),
+                    null,
+                    user.getManufacturerId(),
+                    Collections.singletonList(new SimpleGrantedAuthority(user.getGlobalRole())),
+                    user.isActive()
+            );
+        }
+
         List<PharmacyUser> memberships = pharmacyUserRepository.findByUser(user);
 
         UUID primaryPharmacyId = null;

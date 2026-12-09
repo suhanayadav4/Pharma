@@ -14,4 +14,5 @@ public interface MedicineRepository extends JpaRepository<Medicine, UUID> {
     List<Medicine> findByBrandNameContainingIgnoreCaseOrGenericNameContainingIgnoreCase(String brand, String generic);
     List<Medicine> findByRegulatorySchedule(RegulatorySchedule schedule);
     List<Medicine> findByStatus(String status);
+    List<Medicine> findByManufacturerId(UUID manufacturerId);
 }

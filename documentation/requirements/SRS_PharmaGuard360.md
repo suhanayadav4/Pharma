@@ -30,7 +30,7 @@ PharmaGuard 360 is a **Modular Monolithic** healthcare enterprise platform desig
 * **Schedule H / H1 / X:** Drug schedules defined under the Indian Drugs and Cosmetics Rules, 1945, imposing strict prescription requirements and record-keeping mandates.
 * **Sales Eligibility Engine:** The backend service layer that validates batch existence, expiry, recall status, and prescription clearance before authorizing a sale.
 * **Inventory Truth Engine:** The reconciliation system comparing physical shelf counts against system-recorded stock to expose unexplained shrinkage.
-* **RBAC:** Role-Based Access Control (`SYSTEM_ADMIN`, `PHARMACY_ADMIN`, `PHARMACIST`, `STAFF`, `AUDITOR`).
+* **RBAC:** Role-Based Access Control (`SYSTEM_ADMIN`, `PHARMACY_ADMIN`, `PHARMACIST`, `STAFF`, `AUDITOR`, `CUSTOMER`, `MANUFACTURER`).
 * **Tenant Isolation:** Architectural separation preventing one pharmacy from viewing or altering another pharmacy's inventory, financial, or customer data.
 
 ---
@@ -38,7 +38,7 @@ PharmaGuard 360 is a **Modular Monolithic** healthcare enterprise platform desig
 ## 2. Overall Description
 
 ### 2.1 Product Perspective
-PharmaGuard 360 operates as a self-contained modular web application. The backend is built in **Java 17** using **Spring Boot 3.3.x**, communicating via RESTful APIs with a **React.js** frontend. Data persistence is managed via **PostgreSQL** with **Flyway** schema migrations.
+PharmaGuard 360 operates as a self-contained modular web application. The backend is built in **Java 25 LTS** using **Spring Boot 3.5.16**, communicating via RESTful APIs with a **React.js** frontend. Data persistence is managed via **PostgreSQL** with **Flyway** schema migrations.
 
 ```
 ┌────────────────────────────────────────────────────────┐
@@ -46,7 +46,7 @@ PharmaGuard 360 operates as a self-contained modular web application. The backen
 └──────────────────────────┬─────────────────────────────┘
                            │ HTTPS / REST (JSON)
 ┌──────────────────────────▼─────────────────────────────┐
-│                 Spring Boot 3.3.x Backend              │
+│                 Spring Boot 3.5.16 Backend             │
 │  ┌──────────────────────────────────────────────────┐  │
 │  │ Security & Tenant Filter (JWT + PharmacyContext) │  │
 │  ├──────────────────────────────────────────────────┤  │
@@ -65,11 +65,15 @@ PharmaGuard 360 operates as a self-contained modular web application. The backen
 ```
 
 ### 2.2 User Roles & Permissions
-1. **System Administrator:** Oversees platform health, registers new pharmacies, and manages global system configurations.
+1. **System Administrator:** Oversees platform health, pharmacy status, and manufacturer access review. Platform summaries exclude patient and customer records.
 2. **Pharmacy Administrator:** Manages pharmacy staff, branch settings, supplier relationships, and return policies.
-3. **Pharmacist:** Verifies prescriptions, reviews DrugTrace recall matches, conducts stock reconciliation, and dispenses restricted medicines.
+3. **Pharmacist:** Requests workspace access with a pharmacy selection and professional licence; a system administrator reviews the request before the account is added to that pharmacy. Pharmacists verify prescriptions, review DrugTrace recall matches, conduct stock reconciliation, and dispense restricted medicines.
 4. **Pharmacy Staff (Counter Staff):** Operates Point of Sale (POS), performs physical inventory counts, and records incoming purchases.
-5. **Auditor / Compliance Officer:** Read-only access to audit trails, Schedule H1 registers, recall response reports, and discrepancy histories.
+5. **Auditor / Compliance Officer:** Read-only access to audit trails, Schedule H1 registers, recall response reports, and discrepancy histories within the assigned pharmacy.
+6. **Customer:** Finds nearby pharmacies that opted into public listing, sees contact/opening and delivery availability, and checks whether a medicine is listed as available. Customer discovery never exposes stock quantities, prices, or prescription records.
+7. **Manufacturer:** After identity review, sees traceability for their own medicine batches across participating pharmacies, including batch/recall status and regulatory schedule. This view excludes pharmacy stock quantities, prices, and patient data.
+
+System administrator accounts cannot be self-registered. An existing system administrator creates them from the protected platform-administration workspace.
 
 ---
 
@@ -153,3 +157,61 @@ PharmaGuard 360 operates as a self-contained modular web application. The backen
 
 ### 4.4 Auditability & Compliance
 * **NFR-AUD-01:** Every state modification (user creation, recall quarantine, prescription verification, stock adjustment) must generate an immutable entry in the `audit_logs` table containing timestamp, user identity, pharmacy identity, IP address, previous value, and new value.
+
+---
+
+## 5. API and Implementation Sources
+
+### 5.1 API Source Reference
+
+The REST APIs implemented in this project are project-developed APIs based on the PharmaGuard 360 requirements in this SRS and the project execution roadmap. The source controllers are located in `backend/src/main/java/com/pharmaguard`. API contracts and usage examples are also published through Swagger/OpenAPI at:
+
+* **Swagger UI:** `http://localhost:8081/swagger-ui/index.html`
+* **OpenAPI document:** `http://localhost:8081/v3/api-docs`
+* **Health endpoint:** `http://localhost:8081/api/v1/health`
+
+The external APIs used by the platform are:
+
+* **Google Gemini API:** `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`
+* **Spring Boot Actuator:** used for application health and status information.
+* **PostgreSQL JDBC API:** used for persistent production data access.
+
+### 5.2 Reasons for API Selection
+
+* **Spring Boot REST APIs** were selected because they provide a platform-independent JSON interface, support validation and role protection, integrate with Spring Security/JWT, and allow the React frontend to communicate with the Java business rules.
+* **Google Gemini API** was selected for the AI Copilot because it provides natural-language interpretation and explanation of operational data. It is used only after the Java backend has built tenant-filtered operational context. Gemini does not receive SQL access or direct write permissions.
+* **Swagger/OpenAPI** was selected to generate a searchable API reference and interactive testing interface. This improves implementation verification and helps auditors understand endpoint behavior.
+* **PostgreSQL JDBC** was selected for production persistence because it provides durable relational storage, transactions, constraints, indexes, UUID support, and concurrency control required for pharmacy inventory.
+* **H2** is used only in development and testing to provide zero-infrastructure local execution. It is not intended as the production database.
+
+### 5.3 Key API Categories
+
+| Area | API Base Path | Reason |
+|---|---|---|
+| Authentication | `/api/v1/auth` | Login, registration, JWT creation and current-user profile |
+| Pharmacy | `/api/v1/pharmacies` | Pharmacy registration and tenant context |
+| Medicines | `/api/v1/medicines` | Master catalogue and schedule classification |
+| Inventory | `/api/v1/inventory/batches` | Batch-level stock and quarantine operations |
+| Stock ledger | `/api/v1/inventory/movements` | Immutable trace of stock changes |
+| Purchases | `/api/v1/purchases` | Purchase and supplier intake operations |
+| DrugTrace | `/api/v1/drugtrace` | Recall notice ingestion and recalled-batch lookup |
+| Sales eligibility | `/api/v1/eligibility/check` | Backend authorization of a sale |
+| RxCheck | `/api/v1/rxcheck` | Prescription verification and H1 register |
+| Expiry | `/api/v1/expiry` | Risk tiering and financial exposure |
+| Inventory Truth | `/api/v1/inventory-truth` | Physical count reconciliation |
+| Demand | `/api/v1/demand` | Reorder points and sales trend |
+| Network | `/api/v1/network` | Opt-in stock sharing and transfer workflow |
+| Storage | `/api/v1/storage` | Temperature logs and excursion incidents |
+| AI Copilot | `/api/v1/copilot` | Tenant-safe natural-language operational queries |
+| Health | `/api/v1/health` | Application availability and liveness |
+
+### 5.4 Implementation Completion Statement
+
+The backend foundation, authentication, medicine catalogue, batch inventory, DrugTrace, RxCheck, expiry intelligence, inventory reconciliation, demand analytics, network transfer, cold-chain monitoring, and AI Copilot service are implemented as REST modules. The React frontend provides interactive login, dashboard, inventory, recall, prescription, expiry, stock-count, storage, network, and Copilot workflows.
+
+At completion of this implementation phase:
+
+* Frontend production compilation succeeds.
+* Main frontend pages are connected to backend REST APIs through the shared Axios client and JWT interceptor.
+* Authentication, tenant context, role authorization, and backend business validation are enforced by Spring Security and Java services.
+* Final backend test execution should be repeated whenever Maven is available in the execution environment.

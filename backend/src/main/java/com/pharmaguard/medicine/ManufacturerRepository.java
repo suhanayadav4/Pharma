@@ -9,5 +9,6 @@ import java.util.UUID;
 @Repository
 public interface ManufacturerRepository extends JpaRepository<Manufacturer, UUID> {
     Optional<Manufacturer> findByNameIgnoreCase(String name);
+    Optional<Manufacturer> findByLicenseNoIgnoreCase(String licenseNo);
     boolean existsByNameIgnoreCase(String name);
 }

@@ -1,0 +1,13 @@
+ALTER TABLE pharmacies ADD COLUMN IF NOT EXISTS directory_listed BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE pharmacies ADD COLUMN IF NOT EXISTS online_delivery_enabled BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE pharmacies ADD COLUMN IF NOT EXISTS opening_hours VARCHAR(255);
+ALTER TABLE pharmacies ADD COLUMN IF NOT EXISTS website VARCHAR(255);
+ALTER TABLE pharmacies ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;
+ALTER TABLE pharmacies ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;
+
+UPDATE pharmacies
+SET directory_listed = TRUE,
+    opening_hours = 'Mon-Sat 09:00-21:00',
+    latitude = 18.5204,
+    longitude = 73.8567
+WHERE id = '10000000-0000-0000-0000-000000000001';

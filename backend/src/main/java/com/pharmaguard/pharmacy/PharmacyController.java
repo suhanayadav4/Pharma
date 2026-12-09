@@ -1,7 +1,11 @@
 package com.pharmaguard.pharmacy;
 
+import com.pharmaguard.admin.AdminPharmacyResponse;
+import com.pharmaguard.admin.SystemAdminService;
 import com.pharmaguard.common.api.ApiResponse;
 import com.pharmaguard.pharmacy.dto.PharmacyRegisterRequest;
+import com.pharmaguard.pharmacy.dto.DirectorySettingsRequest;
+import com.pharmaguard.pharmacy.dto.PharmacyDirectoryResponse;
 import com.pharmaguard.pharmacy.dto.PharmacyResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -20,9 +24,11 @@ import java.util.UUID;
 public class PharmacyController {
 
     private final PharmacyService pharmacyService;
+    private final SystemAdminService systemAdminService;
 
-    public PharmacyController(PharmacyService pharmacyService) {
+    public PharmacyController(PharmacyService pharmacyService, SystemAdminService systemAdminService) {
         this.pharmacyService = pharmacyService;
+        this.systemAdminService = systemAdminService;
     }
 
     @PostMapping
@@ -42,16 +48,48 @@ public class PharmacyController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Get pharmacy by ID", description = "Retrieves public organization details for a specific pharmacy")
-    public ResponseEntity<ApiResponse<PharmacyResponse>> getPharmacyById(@PathVariable UUID id) {
-        PharmacyResponse response = pharmacyService.getPharmacyById(id);
+    public ResponseEntity<ApiResponse<PharmacyDirectoryResponse>> getPharmacyById(@PathVariable UUID id) {
+        PharmacyDirectoryResponse response = pharmacyService.getPublicPharmacyById(id);
         return ResponseEntity.ok(ApiResponse.success("Pharmacy retrieved", response));
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ROLE_SYSTEM_ADMIN')")
+    @PreAuthorize("hasAuthority('ROLE_SYSTEM_ADMIN')")
     @Operation(summary = "List all pharmacies", description = "Platform administrator endpoint to audit all registered pharmacy tenants")
-    public ResponseEntity<ApiResponse<List<PharmacyResponse>>> getAllPharmacies() {
-        List<PharmacyResponse> pharmacies = pharmacyService.getAllPharmacies();
+    public ResponseEntity<ApiResponse<List<AdminPharmacyResponse>>> getAllPharmacies() {
+        List<AdminPharmacyResponse> pharmacies = systemAdminService.getPharmacies();
         return ResponseEntity.ok(ApiResponse.success("Pharmacies retrieved", pharmacies));
+    }
+
+    @PutMapping("/current/directory")
+    @PreAuthorize("hasAuthority('ROLE_PHARMACY_ADMIN')")
+    @Operation(summary = "Update public pharmacy directory settings", description = "Controls opt-in location, opening hours, website, and online delivery details")
+    public ResponseEntity<ApiResponse<PharmacyResponse>> updateDirectorySettings(
+            @Valid @RequestBody DirectorySettingsRequest request) {
+        PharmacyResponse response = pharmacyService.updateDirectorySettings(request);
+        return ResponseEntity.ok(ApiResponse.success("Pharmacy directory settings updated", response));
+    }
+
+    @GetMapping("/directory")
+    @Operation(summary = "Find opted-in nearby pharmacies", description = "Returns only public directory listings; no customer, pricing, or stock quantity data is exposed")
+    public ResponseEntity<ApiResponse<List<PharmacyDirectoryResponse>>> getDirectory(
+            @RequestParam(required = false) Double latitude,
+            @RequestParam(required = false) Double longitude,
+            @RequestParam(defaultValue = "10") double radiusKm) {
+        return ResponseEntity.ok(ApiResponse.success(
+                "Pharmacy directory retrieved",
+                pharmacyService.getDirectory(latitude, longitude, radiusKm, null)));
+    }
+
+    @GetMapping("/directory/availability")
+    @Operation(summary = "Check medicine availability at opted-in pharmacies", description = "Returns only availability status for active, unexpired batches at directory-listed pharmacies")
+    public ResponseEntity<ApiResponse<List<PharmacyDirectoryResponse>>> getMedicineAvailability(
+            @RequestParam UUID medicineId,
+            @RequestParam(required = false) Double latitude,
+            @RequestParam(required = false) Double longitude,
+            @RequestParam(defaultValue = "10") double radiusKm) {
+        return ResponseEntity.ok(ApiResponse.success(
+                "Pharmacy availability retrieved",
+                pharmacyService.getAvailability(latitude, longitude, radiusKm, medicineId)));
     }
 }

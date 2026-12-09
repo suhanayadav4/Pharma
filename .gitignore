@@ -63,6 +63,7 @@ application-secrets.properties
 *.trace.db
 /uploads/
 /documents/storage/
+/backend/private/
 
 # Operating System Files
 .DS_Store

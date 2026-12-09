@@ -10,4 +10,7 @@ import java.util.UUID;
 public interface PharmacyRepository extends JpaRepository<Pharmacy, UUID> {
     Optional<Pharmacy> findByLicenseNumber(String licenseNumber);
     boolean existsByLicenseNumber(String licenseNumber);
+    java.util.List<Pharmacy> findByDirectoryListedTrueAndStatusIgnoreCase(String status);
+    java.util.List<Pharmacy> findByStatusIgnoreCaseOrderByNameAsc(String status);
+    long countByStatusIgnoreCase(String status);
 }
