@@ -1,0 +1,6 @@
+target/
+.m2/
+private/
+*.log
+.idea/
+.vscode/

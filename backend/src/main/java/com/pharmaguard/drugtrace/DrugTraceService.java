@@ -11,9 +11,13 @@ import com.pharmaguard.pharmacy.PharmacyContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -62,26 +66,74 @@ public class DrugTraceService {
         // Immediate Scan & Quarantine of Affected Batches across current Pharmacy
         UUID pharmacyId = PharmacyContextHolder.getPharmacyId();
         int matchedCount = 0;
+        Set<UUID> quarantinedIds = new HashSet<>();
 
         for (String batchNum : request.getAffectedBatches()) {
-            String trimmedBatch = batchNum.trim();
-            if (pharmacyId != null) {
-                Optional<InventoryBatch> batchOpt = batchRepository.findByPharmacyIdAndBatchNumber(pharmacyId, trimmedBatch);
-                if (batchOpt.isPresent()) {
-                    quarantineRecalledBatch(batchOpt.get(), notice, pharmacyId, createdBy);
-                    matchedCount++;
-                }
-            } else {
-                // System-wide scan if no specific pharmacy context
-                List<InventoryBatch> systemBatches = batchRepository.findByBatchNumber(trimmedBatch);
-                for (InventoryBatch b : systemBatches) {
-                    quarantineRecalledBatch(b, notice, b.getPharmacyId(), createdBy);
+            for (InventoryBatch matched : findMatchingBatches(pharmacyId, batchNum)) {
+                if (quarantinedIds.add(matched.getId())) {
+                    quarantineRecalledBatch(matched, notice, matched.getPharmacyId(), createdBy);
                     matchedCount++;
                 }
             }
         }
 
         return mapToResponse(notice, matchedCount);
+    }
+
+    /**
+     * Matches an affected batch token from a regulatory circular against inventory batches.
+     * Attempts exact match first, then falls back to canonical alphanumeric matching after
+     * stripping common notice prefixes (e.g., "Batch No:") and punctuation.
+     */
+    private List<InventoryBatch> findMatchingBatches(UUID pharmacyId, String rawBatchToken) {
+        if (rawBatchToken == null || rawBatchToken.isBlank()) {
+            return List.of();
+        }
+        String cleaned = cleanBatchToken(rawBatchToken);
+        if (cleaned.isEmpty()) {
+            return List.of();
+        }
+
+        if (pharmacyId != null) {
+            Optional<InventoryBatch> exact = batchRepository.findByPharmacyIdAndBatchNumber(pharmacyId, cleaned);
+            if (exact.isPresent()) {
+                return List.of(exact.get());
+            }
+        } else {
+            List<InventoryBatch> exactAll = batchRepository.findByBatchNumber(cleaned);
+            if (!exactAll.isEmpty()) {
+                return exactAll;
+            }
+        }
+
+        String canonicalTarget = canonicalizeBatch(cleaned);
+        if (canonicalTarget.length() < 4) {
+            return List.of();
+        }
+
+        List<InventoryBatch> candidates = pharmacyId != null
+                ? batchRepository.findByPharmacyId(pharmacyId)
+                : batchRepository.findAll();
+
+        List<InventoryBatch> matches = new ArrayList<>();
+        for (InventoryBatch candidate : candidates) {
+            if (canonicalTarget.equals(canonicalizeBatch(candidate.getBatchNumber()))) {
+                matches.add(candidate);
+            }
+        }
+        return matches;
+    }
+
+    private String cleanBatchToken(String raw) {
+        return raw.trim()
+                .replaceAll("(?i)^batch\\s*(no\\.?|number)?\\s*[:#-]?\\s*", "")
+                .replaceAll("[.,;]+$", "")
+                .trim();
+    }
+
+    private String canonicalizeBatch(String value) {
+        if (value == null) return "";
+        return value.replaceAll("[^A-Za-z0-9]", "").toUpperCase(Locale.ROOT);
     }
 
     private void quarantineRecalledBatch(InventoryBatch batch, RegulatoryNotice notice, UUID pharmacyId, String performedBy) {

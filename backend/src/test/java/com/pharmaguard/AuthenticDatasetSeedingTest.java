@@ -57,8 +57,13 @@ class AuthenticDatasetSeedingTest {
         assertFalse(augmentin.isEmpty(), "Expected Augmentin 625 Duo Tablet to be searchable");
         assertEquals("Glaxo SmithKline Pharmaceuticals Ltd", augmentin.get(0).getManufacturerName());
 
-        var seededCatalog = medicineService.getMedicinesBySchedule(RegulatorySchedule.GENERAL_PRESCRIPTION);
-        assertEquals(500, seededCatalog.size(), "Expected all 500 curated medicines to map cleanly with manufacturer names");
-        assertTrue(seededCatalog.stream().allMatch(m -> m.getManufacturerName() != null && !m.getManufacturerName().isBlank()));
+        var allCatalog = medicineService.getAllMedicines();
+        assertTrue(allCatalog.size() >= 505, "Expected all 505 medicines (including migrated V3 baseline) to deserialize cleanly");
+        assertTrue(allCatalog.stream().allMatch(m -> m.getManufacturerName() != null && !m.getManufacturerName().isBlank()));
+
+        var h1Catalog = medicineService.getMedicinesBySchedule(RegulatorySchedule.SCHEDULE_H1);
+        var hCatalog = medicineService.getMedicinesBySchedule(RegulatorySchedule.SCHEDULE_H);
+        assertTrue(h1Catalog.size() >= 13, "Expected 1 baseline + 12 V14 Schedule H1 medicines");
+        assertTrue(hCatalog.size() >= 62, "Expected 2 baseline + 60 V14 Schedule H medicines");
     }
 }

@@ -19,7 +19,7 @@ export default function InventoryPage() {
   const [message, setMessage] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
-    medicineId: 'med-dolo-001',
+    medicineId: '00000000-0000-0000-0000-000000000101',
     batchNumber: '',
     manufacturingDate: new Date().toISOString().slice(0, 10),
     expiryDate: '',
